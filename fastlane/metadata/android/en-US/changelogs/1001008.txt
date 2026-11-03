@@ -1,0 +1,5 @@
+Add standard Anki-compatible collection and media sync alongside KelmaSync.
+Support multiple isolated accounts and custom sync servers.
+Synchronize suspension and schedule resets independently and reliably.
+Speed up card browsing, review transitions, and monitored media sync.
+Complete the ForkiCards app, package, and native bridge rename.

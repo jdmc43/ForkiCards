@@ -1,0 +1,13 @@
+ForkiCards is a free and open-source spaced-repetition flashcard app built on Anki's Rust core.
+
+Features include:
+
+* Anki-compatible collections, card rendering, imports, and exports
+* Local Anki/rslib scheduling or optional server FSRS scheduling through KelmaSync
+* Deck browsing, reviewing, note editing, statistics, and APKG import/export
+* Optional collection, media, review-history, and daily-counter synchronization through KelmaSync v2
+* A shared React Native interface for Android and iOS
+
+Study behavior is not reimplemented in JavaScript. Collection data, rendering, scheduling, imports, exports, and sync run through the pinned open-source Anki/rslib backend.
+
+ForkiCards is licensed under AGPL-3.0-or-later.

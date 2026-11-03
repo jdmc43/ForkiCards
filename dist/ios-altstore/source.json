@@ -1,0 +1,98 @@
+{
+  "name": "ForkiCards",
+  "identifier": "com.forkicards.altstore",
+  "sourceURL": "https://raw.githubusercontent.com/bluelife8/ForkiCards/main/dist/ios-altstore/source.json",
+  "apps": [
+    {
+      "name": "ForkiCards",
+      "bundleIdentifier": "com.forkicards.mobile.dev",
+      "developerName": "ForkiCards contributors",
+      "subtitle": "Anki-compatible flashcards",
+      "localizedDescription": "ForkiCards for iOS with native Anki scheduling and KelmaSync v2 synchronization.",
+      "iconURL": "https://raw.githubusercontent.com/bluelife8/ForkiCards/main/dist/ios-altstore/icon.png",
+      "tintColor": "0D9488",
+      "category": "education",
+      "version": "1.1.8",
+      "versionDate": "2026-07-29",
+      "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.8/ForkiCards-1.1.8.ipa",
+      "size": 13954197,
+      "sha256": "37468050101af234107193987f24d9ef7f91398b86f3197735cb7585cce410d1",
+      "versions": [
+        {
+          "version": "1.1.8",
+          "buildVersion": "9",
+          "date": "2026-07-29",
+          "localizedDescription": "Adds standard Anki-compatible collection and media sync, custom servers, multiple isolated accounts, independent suspension and schedule-reset synchronization, monitored media sync, and faster card browsing and review.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.8/ForkiCards-1.1.8.ipa",
+          "size": 13954197,
+          "sha256": "37468050101af234107193987f24d9ef7f91398b86f3197735cb7585cce410d1"
+        },
+        {
+          "version": "1.1.7",
+          "date": "2026-07-19",
+          "localizedDescription": "Syncs complete Anki review history and daily study limits across ForkiCards and Anki-compatible clients. New and restored devices recover review statistics, study time, and FSRS training history.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.7/ForkiCards-1.1.7.ipa",
+          "size": 13625432,
+          "sha256": "f6933fccab8e7622bc159dd68f9db24c8ae643f444b06e3294f0dc3521bd47cc"
+        },
+        {
+          "version": "1.1.6",
+          "date": "2026-07-15",
+          "localizedDescription": "Uses KelmaSync's authoritative UTC clock during reconciliation so new and updated cards created in Kelma Immersion are not hidden by a future-skewed local collection timestamp. The Compare screen now follows the same UTC conflict policy.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.6/ForkiCards-1.1.6.ipa",
+          "size": 13599192,
+          "sha256": "68c4a30ababd29644d4fcf74b765834843fc76f80938dc705611ded708c54aee"
+        },
+        {
+          "version": "1.1.4",
+          "date": "2026-07-12",
+          "localizedDescription": "Adds automatic update discovery at startup and a manual Check for updates control. AltStore remains responsible for the verified iOS installation.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.4/ForkiCards-1.1.4.ipa",
+          "size": 13584624,
+          "sha256": "ab02307f9cef87ed3010eda50d6b1a29750d0a41bd7c34d2d71b3c93b91143d5"
+        },
+        {
+          "version": "1.1.3",
+          "date": "2026-07-12",
+          "localizedDescription": "Fixes Compare with server by moving its deck/note manifest, note detail, Accept server, and Force local actions entirely to KelmaSync v2 instead of removed legacy inspect routes.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.3/ForkiCards-1.1.3.ipa",
+          "size": 13581111,
+          "sha256": "e63b85d00773795105662fb1ee3ccbaa5bf92b7d1cf8de9aae46e5cec3067f5b"
+        },
+        {
+          "version": "1.1.2",
+          "date": "2026-07-12",
+          "localizedDescription": "Fixes Reset & Download: local content, media, and v2 state are deleted on-device while login is preserved, then the collection is restored exclusively through KelmaSync v2 without calling a legacy API route.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.2/ForkiCards-1.1.2.ipa",
+          "size": 13594069,
+          "sha256": "788e7411f24eb8cc99428539f28b9521e51f977660ddcf2f14f9f31c1e26cc9f"
+        },
+        {
+          "version": "1.1.1",
+          "date": "2026-07-12",
+          "localizedDescription": "More reliable KelmaSync v2 connections with pooled keepalive requests, the canonical sync2.kelma.tech endpoint, automatic migration of existing login tokens, and clearer Kelma Immersion account guidance.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.1/ForkiCards-1.1.1.ipa",
+          "size": 13589082,
+          "sha256": "23ec98adbac406f2f1803c1113009dc97d70d10e7757c2d3454d9d9b8d4e78dd"
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-07-11",
+          "localizedDescription": "Production KelmaSync v2: fresh restore, note and scheduling updates, media upload/download, mobile-created metadata, deletion propagation, and explicit conflict protection.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.1.0/ForkiCards-1.1.0.ipa",
+          "size": 13584514,
+          "sha256": "b8f5b3d37dc4cc925e738b49337706fba4cda4b8129ce98ca80ef7f2b3c335dc"
+        },
+        {
+          "version": "1.0",
+          "date": "2026-07-09",
+          "localizedDescription": "Initial AltStore preview build.",
+          "downloadURL": "https://github.com/bluelife8/ForkiCards/releases/download/ios-v1.0/ForkiCards-1.0.ipa",
+          "size": 13703061,
+          "sha256": "9918a4e69be9c858d1e0680590b2baf8c31f2375118df118ec3ce34cb0830b11"
+        }
+      ],
+      "buildVersion": "9"
+    }
+  ]
+}

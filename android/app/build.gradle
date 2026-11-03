@@ -1,0 +1,186 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+/**
+ * This is the configuration block to customize your React Native Android app.
+ * By default you don't need to apply any configuration, just uncomment the lines you need.
+ */
+react {
+    /* Folders */
+    //   The root of your project, i.e. where "package.json" lives. Default is '../..'
+    // root = file("../../")
+    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
+    // reactNativeDir = file("../../node_modules/react-native")
+    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
+    // codegenDir = file("../../node_modules/@react-native/codegen")
+    //   The cli.js file which is the React Native CLI entrypoint. Default is ../../node_modules/react-native/cli.js
+    // cliFile = file("../../node_modules/react-native/cli.js")
+
+    /* Variants */
+    //   The list of variants to that are debuggable. For those we're going to
+    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
+    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
+    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+
+    /* Bundling */
+    //   A list containing the node command and its flags. Default is just 'node'.
+    // nodeExecutableAndArgs = ["node"]
+    //
+    //   The command to run when bundling. By default is 'bundle'
+    // bundleCommand = "ram-bundle"
+    //
+    //   The path to the CLI configuration file. Default is empty.
+    // bundleConfig = file(../rn-cli.config.js)
+    //
+    //   The name of the generated asset file containing your JS bundle
+    // bundleAssetName = "MyApplication.android.bundle"
+    //
+    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
+    // entryFile = file("../js/MyApplication.android.js")
+    //
+    //   A list of extra flags to pass to the 'bundle' commands.
+    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
+    // extraPackagerArgs = []
+
+    /* Hermes Commands */
+    //   The hermes compiler command to run. By default it is 'hermesc'
+    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
+    //
+    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
+    // hermesFlags = ["-O", "-output-source-map"]
+
+    /* Autolinking */
+    autolinkLibrariesWithApp()
+}
+
+/**
+ * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ */
+def enableProguardInReleaseBuilds = false
+
+/**
+ * The preferred build flavor of JavaScriptCore (JSC)
+ *
+ * For example, to use the international variant, you can use:
+ * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
+ *
+ * The international variant includes ICU i18n library and necessary data
+ * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
+ * give correct results when using with locales other than en-US. Note that
+ * this variant is about 6MiB larger per architecture than default.
+ */
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+
+// Build the same Anki/rslib session used on iOS as a JNI library. Respect the
+// React Native architecture override so emulator builds compile only the active
+// ABI, while release builds still package every configured ABI.
+def rustCoreAbis = (project.findProperty('reactNativeArchitectures') ?: 'arm64-v8a')
+    .split(',')
+    .collect { it.trim() }
+    .findAll { !it.isEmpty() }
+def rustJniOutput = file("$buildDir/rustJniLibs")
+def prepareAnkiRustCore = tasks.register('prepareAnkiRustCore') {
+    doLast {
+        delete rustJniOutput
+    }
+}
+def rustCoreTasks = rustCoreAbis.collect { abi ->
+    def suffix = abi.split(/[-_]/).collect { it.capitalize() }.join('')
+    tasks.register("buildAnkiRustCore${suffix}", Exec) {
+        dependsOn prepareAnkiRustCore
+        workingDir rootProject.projectDir.parentFile
+        commandLine file('../../scripts/build-rust-for-android.sh'), abi, rustJniOutput
+        environment 'ANDROID_NDK_VERSION', rootProject.ext.ndkVersion
+        inputs.file(file('../../scripts/build-rust-for-android.sh'))
+        inputs.file(file('../../rust/anki-core/Cargo.toml'))
+        inputs.file(file('../../rust/anki-core/Cargo.lock'))
+        inputs.dir(file('../../rust/anki-core/src'))
+        inputs.file(file('../../vendor/anki/.git'))
+        outputs.file(file("$rustJniOutput/$abi/libanki_core.so"))
+    }
+}
+def buildAnkiRustCore = tasks.register('buildAnkiRustCore') {
+    dependsOn rustCoreTasks
+}
+
+// The default package remains unsigned. The opt-in direct distribution uses a
+// separate application ID and an upstream key supplied only through the environment,
+// so the two variants can coexist on one device.
+def directDistribution = (project.findProperty('forkiCardsDirect') ?: 'false').toBoolean()
+def directKeystore = System.getenv('FORKICARDS_DIRECT_KEYSTORE')
+def directStorePassword = System.getenv('FORKICARDS_DIRECT_STORE_PASSWORD')
+def directKeyPassword = System.getenv('FORKICARDS_DIRECT_KEY_PASSWORD') ?: directStorePassword
+def directKeyAlias = System.getenv('FORKICARDS_DIRECT_KEY_ALIAS') ?: 'forkicards-direct'
+if (directDistribution && (!directKeystore || !directStorePassword)) {
+    throw new GradleException(
+        'Direct builds require FORKICARDS_DIRECT_KEYSTORE and FORKICARDS_DIRECT_STORE_PASSWORD.'
+    )
+}
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.forkicards.mobile"
+    sourceSets {
+        main {
+            jniLibs.srcDir rustJniOutput
+        }
+    }
+    defaultConfig {
+        applicationId directDistribution ? "com.forkicards.mobile.direct" : "com.forkicards.mobile"
+        manifestPlaceholders += [appLabel: directDistribution ? "ForkiCards Direct" : "ForkiCards"]
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1001008
+        versionName "1.1.8"
+    }
+    signingConfigs {
+        directRelease {
+            if (directDistribution) {
+                storeFile file(directKeystore)
+                storePassword directStorePassword
+                keyAlias directKeyAlias
+                keyPassword directKeyPassword
+                storeType "PKCS12"
+            }
+        }
+    }
+    splits {
+        abi {
+            enable directDistribution
+            if (directDistribution) {
+                reset()
+                rustCoreAbis.each { abiName -> include abiName }
+                universalApk false
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // The default source release intentionally remains unsigned.
+            if (directDistribution) {
+                signingConfig signingConfigs.directRelease
+            }
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn buildAnkiRustCore
+}
+
+dependencies {
+    // The version of react-native is set by the React Native Gradle Plugin.
+    implementation("com.facebook.react:react-android")
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}

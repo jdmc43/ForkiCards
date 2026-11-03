@@ -1,0 +1,5 @@
+vendor/
+rust/anki-core/target/
+android/.gradle/
+android/app/build/
+ios/build/

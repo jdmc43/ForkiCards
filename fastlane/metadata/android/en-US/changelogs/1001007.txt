@@ -1,0 +1,1 @@
+Renames the app to ForkiCards, adds the blue theme and logo, fixes multi-word deck search, and lets users choose Server FSRS or Local Anki scheduling.
